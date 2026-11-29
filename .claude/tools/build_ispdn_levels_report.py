@@ -2,6 +2,8 @@
 from pathlib import Path
 import sys
 
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Cm, Pt
 from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -46,10 +48,30 @@ def source(doc, title, url):
     link.append(run)
     p._p.append(link)
 
+def title_page(doc):
+    center = WD_ALIGN_PARAGRAPH.CENTER
+    right = WD_ALIGN_PARAGRAPH.RIGHT
+    blocks = (
+        (rb.TITLE, center, 0),
+        (["ОТЧЁТ", "по практической работе № 4"], center, 118),
+        (["Определение уровней защищённости ИСПДн"], center, 16),
+        (rb.SIGN_LEFT, right, 148),
+        (rb.SIGN_RIGHT, right, 16),
+        ([rb.CITY, rb.YEAR], center, 132),
+    )
+    for lines, alignment, space_before in blocks:
+        for index, line in enumerate(lines):
+            paragraph = rb.para(doc, line, indent=Cm(0), align=alignment)
+            paragraph.paragraph_format.line_spacing = Pt(16)
+            if index == 0:
+                paragraph.paragraph_format.space_before = Pt(space_before)
+
+
 def build():
     doc = rb.new_document()
-    rb.title_page(doc, 4, "Определение уровней защищённости ИСПДн")
+    title_page(doc)
     section(doc, 1, "Цель работы", first=True)
+    doc.paragraphs[-3].paragraph_format.page_break_before = True
     text(doc, "Определить уровни защищённости персональных данных и подобрать меры для четырёх информационных систем по варианту 2.")
     section(doc, 2, "Порядок определения уровня защищённости")
     text(doc,
